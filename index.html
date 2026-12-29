@@ -187,9 +187,16 @@ button, input, textarea, select { font: inherit; color: inherit; }
 <section class="velo lectura" id="lectura" hidden aria-modal="true" role="dialog" aria-labelledby="lec-titulo">
   <div class="velo-barra envoltura">
     <button class="boton" id="lec-cerrar" type="button">← Volver</button>
-    <div class="grupo" style="display:flex;gap:.8rem">
+    <div class="grupo" style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center">
       <button class="boton" id="lec-copiar" type="button">Copiar link</button>
       <button class="boton" id="lec-editar" type="button" hidden>Editar</button>
+      <span class="grupo" id="lec-zona-borrar" style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center" hidden>
+        <button class="boton peligro" id="lec-borrar" type="button">Borrar escrito</button>
+        <span class="confirmar" id="lec-confirmar" hidden>¿Borrarlo para siempre?
+          <button class="boton" id="lec-borrar-si" type="button">Sí, borrar</button>
+          <button class="boton" id="lec-borrar-no" type="button">No</button>
+        </span>
+      </span>
     </div>
   </div>
   <img class="portada" id="lec-portada" alt="" hidden>
@@ -478,6 +485,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
     const et = $("lec-etiquetas"); et.textContent = "";
     for (const tag of e.etiquetas || []) { const s = document.createElement("span"); s.textContent = "#" + tag; et.append(s); }
     $("lec-editar").hidden = !puedeEscribir;
+    $("lec-zona-borrar").hidden = !puedeEscribir;
+    $("lec-confirmar").hidden = true;
+    $("lec-borrar").hidden = false;
     abrirVelo("lectura");
     if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
     $("lec-cerrar").focus({ preventScroll: true });
@@ -488,6 +498,17 @@ button, input, textarea, select { font: inherit; color: inherit; }
   }
   $("lec-cerrar").onclick = cerrarLectura;
   $("lec-editar").onclick = () => { const id = abierto; cerrarLectura(); abrirEditor(id); };
+  async function borrarEscrito(previo, alTerminar) {
+    if (!previo) return;
+    try {
+      const lista = await cambiarEscritos((l) => l.filter((x) => x.id !== previo.id), `Borrar «${previo.titulo}»`);
+      if (previo.imagen) await borrarArchivo(previo.imagen, `Quitar la imagen de «${previo.titulo}»`);
+      escritos = ordenar(lista); renderLista(); alTerminar(); avisar("Escrito borrado");
+    } catch (e) { avisar(mensajeError(e), true); }
+  }
+  $("lec-borrar").onclick = () => { $("lec-confirmar").hidden = false; $("lec-borrar").hidden = true; };
+  $("lec-borrar-no").onclick = () => { $("lec-confirmar").hidden = true; $("lec-borrar").hidden = false; };
+  $("lec-borrar-si").onclick = () => borrarEscrito(escritos.find((x) => x.id === abierto), cerrarLectura);
   $("lec-copiar").onclick = async () => {
     const url = location.href.split("#")[0] + "#" + abierto;
     try { await navigator.clipboard.writeText(url); avisar("Link copiado"); }
@@ -589,15 +610,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
   $("ed-borrar").onclick = () => { $("ed-confirmar").hidden = false; $("ed-borrar").hidden = true; };
   $("ed-borrar-no").onclick = () => { $("ed-confirmar").hidden = true; $("ed-borrar").hidden = false; };
-  $("ed-borrar-si").onclick = async () => {
-    const previo = edicion?.id ? escritos.find((x) => x.id === edicion.id) : null;
-    if (!previo) return;
-    try {
-      const lista = await cambiarEscritos((l) => l.filter((x) => x.id !== previo.id), `Borrar «${previo.titulo}»`);
-      if (previo.imagen) await borrarArchivo(previo.imagen, `Quitar la imagen de «${previo.titulo}»`);
-      escritos = ordenar(lista); renderLista(); cerrarEditor(); avisar("Escrito borrado");
-    } catch (e) { avisar(mensajeError(e), true); }
-  };
+  $("ed-borrar-si").onclick = () => borrarEscrito(edicion?.id ? escritos.find((x) => x.id === edicion.id) : null, cerrarEditor);
 
   /* ——— portada ——— */
   $("btn-perfil").onclick = () => {
