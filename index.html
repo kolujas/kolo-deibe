@@ -366,7 +366,14 @@ button, input, textarea, select { font: inherit; color: inherit; }
   const minutos = (t) => Math.max(1, Math.round(palabras(t) / 200));
   const fecha = (ms) => { const d = new Date(ms); return `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
   const idNuevo = () => "e-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
-  const ordenar = (l) => [...l].sort((a, b) => b.fecha - a.fecha);
+  const fechaEscrito = (e) => {
+    const linea = (e.cuerpo || "").trim().split(/\n/).pop() || "";
+    const m = linea.trim().match(/^[—–-]\s*(?:(\d{1,2})\s+de\s+)?(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)[,\s]+(?:de\s+)?(\d{4})\s*\.?$/i);
+    if (!m) return e.fecha || 0;
+    const idx = MESES.indexOf(m[2].toLowerCase().replace("setiembre", "septiembre"));
+    return idx === -1 ? (e.fecha || 0) : Date.UTC(Number(m[3]), idx, m[1] ? Number(m[1]) : 1);
+  };
+  const ordenar = (l) => [...l].sort((a, b) => (fechaEscrito(b) - fechaEscrito(a)) || ((b.fecha || 0) - (a.fecha || 0)));
   // el autor ve las imágenes recién subidas antes de que GitHub Pages las publique
   const imgUrl = (ruta) => ruta ? (puedeEscribir ? RAW + ruta : ruta) : null;
   let avisoT;
