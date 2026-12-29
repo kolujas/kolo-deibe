@@ -485,6 +485,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
   function renderModo() {
     $("barra-autor").hidden = !puedeEscribir;
+    $("lec-editar").hidden = !puedeEscribir;
+    $("lec-borrar").hidden = !puedeEscribir;
   }
 
   /* ——— lectura ——— */
