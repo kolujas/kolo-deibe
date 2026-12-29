@@ -142,6 +142,20 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .contador { color: var(--bruma); }
 .confirmar { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; color: var(--brasa); font-style: italic; }
 
+/* modal confirmar borrado */
+.modal-fondo {
+  position: fixed; inset: 0; z-index: 35; background: rgba(7, 9, 12, .78);
+  display: grid; place-items: center; padding: 16px;
+}
+.modal-fondo[hidden] { display: none; }
+.modal-caja {
+  width: min(100%, 26rem); background: var(--niebla); border: 1px solid var(--linea);
+  padding: 2rem; display: grid; gap: 1.4rem;
+}
+.modal-titulo { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: 1.7rem; line-height: 1.2; margin: 0; }
+.modal-texto { color: var(--bruma); margin: 0; }
+.modal-acciones { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: flex-end; }
+
 .aviso {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); z-index: 40;
   background: var(--niebla); border: 1px solid var(--linea); padding: .7rem 1.2rem; font-family: var(--f-dato); font-size: .75rem; letter-spacing: .08em; max-width: calc(100% - 32px);
@@ -190,13 +204,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
     <div class="grupo" style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center">
       <button class="boton" id="lec-copiar" type="button">Copiar link</button>
       <button class="boton" id="lec-editar" type="button" hidden>Editar</button>
-      <span class="grupo" id="lec-zona-borrar" style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center" hidden>
-        <button class="boton peligro" id="lec-borrar" type="button">Borrar escrito</button>
-        <span class="confirmar" id="lec-confirmar" hidden>¿Borrarlo para siempre?
-          <button class="boton" id="lec-borrar-si" type="button">Sí, borrar</button>
-          <button class="boton" id="lec-borrar-no" type="button">No</button>
-        </span>
-      </span>
+      <button class="boton principal" id="lec-borrar" type="button" hidden>Borrar</button>
     </div>
   </div>
   <img class="portada" id="lec-portada" alt="" hidden>
@@ -314,6 +322,17 @@ button, input, textarea, select { font: inherit; color: inherit; }
     </form>
   </div></div>
 </section>
+
+<div class="modal-fondo" id="modal-borrar" hidden role="dialog" aria-modal="true" aria-labelledby="mb-titulo">
+  <div class="modal-caja">
+    <h3 class="modal-titulo" id="mb-titulo">¿Borrar este escrito?</h3>
+    <p class="modal-texto" id="mb-texto">Se va a eliminar para siempre del sitio.</p>
+    <div class="modal-acciones">
+      <button class="boton" id="mb-no" type="button">Cancelar</button>
+      <button class="boton principal" id="mb-si" type="button">Sí, borrar</button>
+    </div>
+  </div>
+</div>
 
 <div class="aviso" id="aviso" role="status" hidden></div>
 
@@ -485,9 +504,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
     const et = $("lec-etiquetas"); et.textContent = "";
     for (const tag of e.etiquetas || []) { const s = document.createElement("span"); s.textContent = "#" + tag; et.append(s); }
     $("lec-editar").hidden = !puedeEscribir;
-    $("lec-zona-borrar").hidden = !puedeEscribir;
-    $("lec-confirmar").hidden = true;
-    $("lec-borrar").hidden = false;
+    $("lec-borrar").hidden = !puedeEscribir;
     abrirVelo("lectura");
     if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
     $("lec-cerrar").focus({ preventScroll: true });
@@ -506,9 +523,22 @@ button, input, textarea, select { font: inherit; color: inherit; }
       escritos = ordenar(lista); renderLista(); alTerminar(); avisar("Escrito borrado");
     } catch (e) { avisar(mensajeError(e), true); }
   }
-  $("lec-borrar").onclick = () => { $("lec-confirmar").hidden = false; $("lec-borrar").hidden = true; };
-  $("lec-borrar-no").onclick = () => { $("lec-confirmar").hidden = true; $("lec-borrar").hidden = false; };
-  $("lec-borrar-si").onclick = () => borrarEscrito(escritos.find((x) => x.id === abierto), cerrarLectura);
+  function abrirModalBorrar() {
+    const e = escritos.find((x) => x.id === abierto);
+    if (!e) return;
+    $("mb-texto").textContent = `«${e.titulo}» se va a eliminar para siempre del sitio.`;
+    $("modal-borrar").hidden = false;
+    $("mb-no").focus();
+  }
+  function cerrarModalBorrar() { $("modal-borrar").hidden = true; }
+  $("lec-borrar").onclick = abrirModalBorrar;
+  $("mb-no").onclick = cerrarModalBorrar;
+  $("modal-borrar").onclick = (ev) => { if (ev.target === $("modal-borrar")) cerrarModalBorrar(); };
+  $("mb-si").onclick = async () => {
+    const btn = $("mb-si"); btn.disabled = true;
+    await borrarEscrito(escritos.find((x) => x.id === abierto), () => { cerrarModalBorrar(); cerrarLectura(); });
+    btn.disabled = false;
+  };
   $("lec-copiar").onclick = async () => {
     const url = location.href.split("#")[0] + "#" + abierto;
     try { await navigator.clipboard.writeText(url); avisar("Link copiado"); }
@@ -664,7 +694,8 @@ button, input, textarea, select { font: inherit; color: inherit; }
 
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape") return;
-    if (!$("lectura").hidden) cerrarLectura();
+    if (!$("modal-borrar").hidden) cerrarModalBorrar();
+    else if (!$("lectura").hidden) cerrarLectura();
     else if (!$("perfil").hidden) cerrarVelo("perfil");
     else if (!$("acceso").hidden) cerrarAcceso();
   });
