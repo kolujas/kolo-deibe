@@ -374,6 +374,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
     return idx === -1 ? (e.fecha || 0) : Date.UTC(Number(m[3]), idx, m[1] ? Number(m[1]) : 1);
   };
   const ordenar = (l) => [...l].sort((a, b) => (fechaEscrito(b) - fechaEscrito(a)) || ((b.fecha || 0) - (a.fecha || 0)));
+  const fechaMostrar = (e) => e.fechaTexto || fecha(e.fecha);
   // el autor ve las imágenes recién subidas antes de que GitHub Pages las publique
   const imgUrl = (ruta) => ruta ? (puedeEscribir ? RAW + ruta : ruta) : null;
   let avisoT;
@@ -473,7 +474,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
       li.className = "entrada"; li.tabIndex = 0; li.setAttribute("role", "link");
       const txt = document.createElement("div"); txt.style.minWidth = "0";
       const d = document.createElement("div"); d.className = "dato";
-      d.textContent = `${fecha(e.fecha)} · ${minutos(e.cuerpo)} min · ${e.forma === "verso" ? "verso" : "prosa"}`;
+      d.textContent = `${fechaMostrar(e)} · ${minutos(e.cuerpo)} min · ${e.forma === "verso" ? "verso" : "prosa"}`;
       const h = document.createElement("h2"); h.className = "titulo-entrada"; h.textContent = e.titulo;
       const p = document.createElement("p"); p.className = "extracto"; p.textContent = e.cuerpo.trim().split(/\n\s*\n/)[0];
       txt.append(d, h, p); li.append(txt);
@@ -500,7 +501,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
   function abrir(id) {
     const e = escritos.find((x) => x.id === id); if (!e) return;
     abierto = id;
-    $("lec-dato").textContent = `${fecha(e.fecha)} · ${palabras(e.cuerpo)} palabras · ${minutos(e.cuerpo)} min de lectura`;
+    $("lec-dato").textContent = `${fechaMostrar(e)} · ${palabras(e.cuerpo)} palabras · ${minutos(e.cuerpo)} min de lectura`;
     $("lec-titulo").textContent = e.titulo;
     const t = $("lec-texto"); t.textContent = ""; t.className = "texto " + (e.forma === "verso" ? "verso" : "prosa");
     for (const bloque of e.cuerpo.trim().split(/\n\s*\n/)) {
@@ -634,6 +635,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
       const datos = {
         id, titulo, cuerpo, forma: edicion.forma, etiquetas: leerEtiquetas(), imagen,
         fecha: previo ? previo.fecha : Date.now(), editado: previo ? Date.now() : null,
+        ...(previo?.fechaTexto ? { fechaTexto: previo.fechaTexto } : {}),
       };
       const lista = await cambiarEscritos((l) => [datos, ...l.filter((x) => x.id !== id)], `${previo ? "Editar" : "Publicar"} «${titulo}»`);
       if (previo?.imagen && previo.imagen !== imagen) await borrarArchivo(previo.imagen, `Quitar la imagen vieja de «${titulo}»`);

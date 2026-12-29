@@ -12,7 +12,8 @@
       ],
       "imagen": "imagenes/e-mvgjx00s-s1ln-mvgjx00s.jpg",
       "fecha": 1792492777279,
-      "editado": 1798585596967
+      "editado": 1798585596967,
+      "fechaTexto": "septiembre de 2026"
     },
     {
       "id": "e-mwnfsj26-s01m",
@@ -26,7 +27,8 @@
       ],
       "imagen": "imagenes/e-mwnfsj26-s01m-mwnfsj26.jpg",
       "fecha": 1795085895269,
-      "editado": null
+      "editado": null,
+      "fechaTexto": "noviembre de 2026"
     },
     {
       "id": "e-mvgjpgjg-193m",
@@ -40,7 +42,8 @@
       ],
       "imagen": "imagenes/e-mvgjpgjg-193m-mvgjpgjg.jpg",
       "fecha": 1792492424664,
-      "editado": null
+      "editado": null,
+      "fechaTexto": "septiembre de 2026"
     },
     {
       "id": "e-mvgjgzs8-61es",
@@ -54,7 +57,8 @@
       ],
       "imagen": "imagenes/e-mvgjgzs8-61es-mvgjhdvt.jpg",
       "fecha": 1792492026921,
-      "editado": 1792492047210
+      "editado": 1792492047210,
+      "fechaTexto": "mayo de 2026"
     },
     {
       "id": "e-mvgj63lx-2e9e",
@@ -68,7 +72,8 @@
       ],
       "imagen": "imagenes/e-mvgj63lx-2e9e-mvgj63lx.jpg",
       "fecha": 1792491521292,
-      "editado": null
+      "editado": null,
+      "fechaTexto": "septiembre de 2026"
     },
     {
       "id": "e-mvgj33ju-ghtu",
@@ -82,7 +87,8 @@
       ],
       "imagen": "imagenes/e-mvgj33ju-ghtu-mvgj33ju.jpg",
       "fecha": 1792491381459,
-      "editado": null
+      "editado": null,
+      "fechaTexto": "julio de 2026"
     },
     {
       "id": "e-mvgirc0w-66b4",
@@ -96,7 +102,8 @@
       ],
       "imagen": null,
       "fecha": 1792490829728,
-      "editado": 1792491180449
+      "editado": 1792491180449,
+      "fechaTexto": "abril de 2026"
     },
     {
       "id": "e-mvgipcaq-jdyq",
@@ -110,7 +117,8 @@
       ],
       "imagen": null,
       "fecha": 1792490736770,
-      "editado": 1792491120363
+      "editado": 1792491120363,
+      "fechaTexto": "abril de 2026"
     },
     {
       "id": "e-mvgiv451-sivj",
@@ -124,7 +132,8 @@
       ],
       "imagen": "imagenes/e-mvgiv451-sivj-mvgiv451.jpg",
       "fecha": 1792491009309,
-      "editado": null
+      "editado": null,
+      "fechaTexto": "julio de 2026"
     },
     {
       "id": "e-mvgilqf1-4s8d",
@@ -138,7 +147,8 @@
       ],
       "imagen": "imagenes/e-mvgilqf1-4s8d-mvgilqf2.jpg",
       "fecha": 1792490570906,
-      "editado": 1792490639658
+      "editado": 1792490639658,
+      "fechaTexto": "junio de 2026"
     },
     {
       "id": "e-mvbhf8mf-5qwr",
@@ -153,7 +163,8 @@
       ],
       "fecha": 1792186254951,
       "editado": null,
-      "imagen": "imagenes/e-mvbhf8mf-5qwr.jpg"
+      "imagen": "imagenes/e-mvbhf8mf-5qwr.jpg",
+      "fechaTexto": "mayo de 2026"
     }
   ]
 }
